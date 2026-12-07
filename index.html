@@ -190,6 +190,13 @@
   .placa:hover img { transform: scale(1.05); }
   .placa:last-child:nth-child(odd) { grid-column: 1 / -1; } .placa:last-child:nth-child(odd) img { aspect-ratio: 16 / 10; }
   .placa figcaption { position: absolute; left: 12px; bottom: 12px; background: rgba(246, 242, 234, .95); color: var(--tinta); font-family: "Young Serif", Georgia, serif; font-size: 15px; padding: 5px 12px 6px; }
+  .carta-tabs { margin: -8px 0 30px; text-align: center; }
+  .ct-botons { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(120, 90, 40, .08); }
+  .ct-botons button { font: inherit; font-size: 14.5px; font-weight: 600; border: 0; border-radius: 999px; padding: 9px 18px; background: none; color: #4a3f36; cursor: pointer; }
+  .ct-botons button[aria-selected="true"] { background: #9e1b25; color: #fff; }
+  .ct-botons button[data-v="nadal"][aria-selected="false"] { color: #9e1b25; }
+  .ct-dates { font-size: var(--s-small); color: var(--suau); margin-top: 10px; }
+  @media (max-width: 760px) { .ct-botons button { padding: 8px 13px; font-size: 13.5px; } }
   .carta-nota { font-size: var(--s-small); color: var(--suau); margin-top: 26px; text-align: center; }
   @media (min-width: 1000px) { .carta-grid { grid-template-columns: minmax(0, 700px) minmax(0, 1fr); gap: 64px; } }
 
@@ -367,7 +374,7 @@
   /* 06/12: el degradado recortaba el pie del «5» (cifras antiguas de Young Serif); carruseles con margen izquierdo al encajar */
   .hp-menu b { padding: .04em .06em .2em; margin-bottom: -.2em; }
   .dia, .cites { scroll-padding-inline: var(--m); }
-  /* 06/12 Nadal (APAGAT fins que arribi la carta de Nadal): per encendre-ho, afegir la classe «nadal» al <div class="full rev"> */
+  /* 07/12 Nadal: la classe «nadal» la posa el JS quan es veu la carta de Nadal (pestanya) */
   .full.nadal { border: 1px solid #d9c79c; box-shadow: inset 0 0 0 8px var(--paper), inset 0 0 0 9px #e6d6ad, 0 18px 50px -30px rgba(60, 40, 10, .35); margin-top: 34px; padding-top: clamp(64px, 9vw, 96px); }
   /* el SVG té 40 unitats de marge a cada costat (700 → 780): així les fulles de la vora no es tallen */
   .garlanda, .boles { display: none; }
@@ -430,6 +437,7 @@
     <img class="garlanda" src="img/garlanda.svg" alt="" aria-hidden="true" width="780" height="800">
     <img class="boles" src="img/boles.svg" alt="" aria-hidden="true" width="260" height="220">
     <h2><span lang="es">La carta</span><span lang="ca">La carta</span><span lang="en">Our menu</span></h2>
+    <div class="carta-tabs" id="cartaTabs" hidden></div>
     <div id="cartaGrups"></div>
     <p class="carta-nota"><span lang="es">Salsas (allioli / mayonesa): 1,50 € · Pan: 1,50 €<br>Precios con IVA incluido. Pregúntanos por los platos fuera de carta.</span><span lang="ca">Salses (allioli / maionesa): 1,50 € · Pa: 1,50 €<br>Preus amb IVA inclòs. Pregunta'ns pels plats fora de carta.</span><span lang="en">Sauces (allioli / mayonnaise): €1.50 · Bread: €1.50<br>Prices include VAT. Ask us about dishes that aren't on the menu.</span></p>
   </div>
@@ -558,6 +566,12 @@ const nomCat = (n) => NOMS[n] ? tr(...NOMS[n]) : n;
 const eur = (n) => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',').replace(',00', '') + ' €';
 const ESC = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let dades = CARTA_FIJA, viu = false;
+// 07/12 Carta de Nadal (del 25/12 al 6/1): abans es pot veure amb la pestanya; durant surt per defecte; a partir del 7/1 desapareix sola
+const CARTA_NADAL = {"categorias": [{"nombre": "Entrantes", "platos": [{"nombre": "Sopa de Nadal", "precio": 9.5, "i18n": {"ca": {"n": "Sopa de Nadal", "d": ""}, "es": {"n": "Sopa de Navidad", "d": ""}, "en": {"n": "Christmas soup", "d": ""}}}, {"nombre": "Escalivada de la casa", "precio": 11.5, "i18n": {"ca": {"n": "Escalivada de la casa", "d": ""}, "es": {"n": "Escalivada de la casa", "d": ""}, "en": {"n": "House escalivada (roasted vegetables)", "d": ""}}}, {"nombre": "Canelons", "precio": 10.5, "i18n": {"ca": {"n": "Canelons", "d": ""}, "es": {"n": "Canelones", "d": ""}, "en": {"n": "Cannelloni", "d": ""}}}, {"nombre": "Salmó marinat", "precio": 15.5, "i18n": {"ca": {"n": "Salmó marinat", "d": ""}, "es": {"n": "Salmón marinado", "d": ""}, "en": {"n": "Marinated salmon", "d": ""}}}, {"nombre": "Cors de carxofes", "precio": 13.5, "i18n": {"ca": {"n": "Cors de carxofes", "d": ""}, "es": {"n": "Corazones de alcachofa", "d": ""}, "en": {"n": "Artichoke hearts", "d": ""}}}, {"nombre": "Pernil ibèric", "precio": 20.5, "i18n": {"ca": {"n": "Pernil ibèric", "d": ""}, "es": {"n": "Jamón ibérico", "d": ""}, "en": {"n": "Iberian ham", "d": ""}}}, {"nombre": "«Tortillitas de camarones»", "precio": 12.5, "i18n": {"ca": {"n": "«Tortillitas de camarones»", "d": ""}, "es": {"n": "Tortillitas de camarones", "d": ""}, "en": {"n": "Shrimp fritters", "d": ""}}}]}, {"nombre": "Carnes", "platos": [{"nombre": "Fricandó amb bolets", "precio": 18.5, "i18n": {"ca": {"n": "Fricandó amb bolets", "d": ""}, "es": {"n": "Fricandó con setas", "d": ""}, "en": {"n": "Veal fricandó with wild mushrooms", "d": ""}}}, {"nombre": "Xai a la brasa", "precio": 18.5, "i18n": {"ca": {"n": "Xai a la brasa", "d": ""}, "es": {"n": "Cordero a la brasa", "d": ""}, "en": {"n": "Chargrilled lamb", "d": ""}}}, {"nombre": "Entrecot (400 g)", "precio": 24.5, "i18n": {"ca": {"n": "Entrecot (400 g)", "d": ""}, "es": {"n": "Entrecot (400 g)", "d": ""}, "en": {"n": "Entrecôte steak (400 g)", "d": ""}}}, {"nombre": "Solomillo de vedella", "precio": 25, "i18n": {"ca": {"n": "Solomillo de vedella", "d": ""}, "es": {"n": "Solomillo de ternera", "d": ""}, "en": {"n": "Beef tenderloin", "d": ""}}}, {"nombre": "Ternasco", "precio": 24, "i18n": {"ca": {"n": "Ternasco", "d": ""}, "es": {"n": "Ternasco", "d": ""}, "en": {"n": "Roast young lamb (ternasco)", "d": ""}}}, {"nombre": "Cuixeta de pollastre amb escamarlans", "precio": 16.5, "i18n": {"ca": {"n": "Cuixeta de pollastre amb escamarlans", "d": ""}, "es": {"n": "Muslo de pollo con cigalas", "d": ""}, "en": {"n": "Chicken leg with langoustines", "d": ""}}}]}, {"nombre": "Pescados", "platos": [{"nombre": "Rap Costa Brava", "precio": 23.5, "i18n": {"ca": {"n": "Rap Costa Brava", "d": ""}, "es": {"n": "Rape Costa Brava", "d": ""}, "en": {"n": "Costa Brava monkfish", "d": ""}}}, {"nombre": "Llenguado", "precio": 23, "i18n": {"ca": {"n": "Llenguado", "d": ""}, "es": {"n": "Lenguado", "d": ""}, "en": {"n": "Sole", "d": ""}}}, {"nombre": "Gambes vermelles", "precio": 24, "i18n": {"ca": {"n": "Gambes vermelles", "d": ""}, "es": {"n": "Gambas rojas", "d": ""}, "en": {"n": "Red prawns", "d": ""}}}, {"nombre": "Gambes llagostineres", "precio": 19, "i18n": {"ca": {"n": "Gambes llagostineres", "d": ""}, "es": {"n": "Gambas langostineras", "d": ""}, "en": {"n": "Grilled prawns", "d": ""}}}, {"nombre": "Calamars a la planxa", "precio": 19.5, "i18n": {"ca": {"n": "Calamars a la planxa", "d": ""}, "es": {"n": "Calamares a la plancha", "d": ""}, "en": {"n": "Grilled squid", "d": ""}}}, {"nombre": "Bacallà amb sobrassada", "precio": 18.5, "i18n": {"ca": {"n": "Bacallà amb sobrassada", "d": ""}, "es": {"n": "Bacalao con sobrasada", "d": ""}, "en": {"n": "Salt cod with sobrassada", "d": ""}}}, {"nombre": "Lluç a la planxa", "precio": 15.5, "i18n": {"ca": {"n": "Lluç a la planxa", "d": ""}, "es": {"n": "Merluza a la plancha", "d": ""}, "en": {"n": "Grilled hake", "d": ""}}}]}]};
+const NADAL_FI = '2027-01-06', NADAL_INICI = '2026-12-25';
+const avuiISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+const nadalVisible = () => avuiISO() <= NADAL_FI;
+let vistaCarta = nadalVisible() && avuiISO() >= NADAL_INICI ? 'nadal' : 'carta';
 
 function pinta() {
   const cats = dades.categorias || [], cat = (n) => cats.find((c) => c.nombre === n);
@@ -591,10 +605,18 @@ function pinta() {
   }
   // la carta (tota la resta de categories)
   const resta = cats.filter((c) => !MENU.includes(c.nombre) && !RE_DIA.test(c.nombre) && !RE_LLISTA.test(c.nombre) && !/^Men[uú] del d[ií]a$/.test(c.nombre) && c.platos && c.platos.length);
-  document.getElementById('cartaGrups').innerHTML = resta.map((c) => `<div class="grup"><h3>${ESC(nomCat(c.nombre))}</h3><ul class="carta">${c.platos.map((p) =>
+  const tabs = document.getElementById('cartaTabs'), veNadal = nadalVisible() && vistaCarta === 'nadal';
+  if (!nadalVisible()) vistaCarta = 'carta';
+  tabs.hidden = !nadalVisible();
+  tabs.innerHTML = `<div class="ct-botons" role="tablist"><button type="button" role="tab" data-v="nadal" aria-selected="${veNadal}">${tr('Carta de Nadal', 'Carta de Navidad', 'Christmas menu')}</button><button type="button" role="tab" data-v="carta" aria-selected="${!veNadal}">${tr('Carta habitual', 'Carta habitual', 'Regular menu')}</button></div>`
+    + `<p class="ct-dates">${veNadal ? tr('Del 25 de desembre al 6 de gener', 'Del 25 de diciembre al 6 de enero', 'From 25 December to 6 January') : tr('La carta de Nadal: del 25 de desembre al 6 de gener', 'La carta de Navidad: del 25 de diciembre al 6 de enero', 'Christmas menu: from 25 December to 6 January')}</p>`;
+  document.querySelector('#carta .full').classList.toggle('nadal', veNadal);
+  const llista = veNadal ? CARTA_NADAL.categorias : resta;
+  document.getElementById('cartaGrups').innerHTML = llista.map((c) => `<div class="grup"><h3>${ESC(nomCat(c.nombre))}</h3><ul class="carta">${c.platos.map((p) =>
     `<li class="${p.disponible === false ? 'esgotat' : ''}"><div class="fila"><span class="it">${ESC(nom(p))}</span><span class="punts" aria-hidden="true"></span><span class="val">${p.precio ? eur(p.precio) : ''}</span></div>${desc(p) ? `<p class="desc">${ESC(desc(p))}</p>` : ''}</li>`).join('')}</ul></div>`).join('');
 }
 pinta();
+document.getElementById('cartaTabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) { vistaCarta = b.dataset.v; pinta(); } });
 fetch(CARTA_URL, { cache: 'no-store' }).then((r) => r.json()).then((d) => { if (d && d.categorias && d.categorias.length) { dades = d; viu = true; pinta(); } }).catch(() => {});
 
 // estat obert/tancat en tres idiomes (substitueix el de base_local: la declaració posterior mana)
