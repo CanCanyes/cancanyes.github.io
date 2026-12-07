@@ -195,7 +195,9 @@
   .ct-botons button { font: inherit; font-size: 14.5px; font-weight: 600; border: 0; border-radius: 999px; padding: 9px 18px; background: none; color: #4a3f36; cursor: pointer; }
   .ct-botons button[aria-selected="true"] { background: #9e1b25; color: #fff; }
   .ct-botons button[data-v="nadal"][aria-selected="false"] { color: #9e1b25; }
-  .ct-dates { font-size: var(--s-small); color: var(--suau); margin-top: 10px; }
+  .ct-botons button { white-space: nowrap; line-height: 1.2; } .ct-botons small { display: block; font-size: .8em; font-weight: 500; opacity: .9; }
+  .ct-dates.nadal-on { text-wrap: balance; }
+  .ct-dates.nadal-on { display: inline-block; margin-top: 14px; padding: 8px 16px; border-radius: 10px; background: #fbeaea; border: 1px solid #e3b4b4; color: #9e1b25; font-weight: 700; font-size: 15px; }
   @media (max-width: 760px) { .ct-botons button { padding: 8px 13px; font-size: 13.5px; } }
   .carta-nota { font-size: var(--s-small); color: var(--suau); margin-top: 26px; text-align: center; }
   @media (min-width: 1000px) { .carta-grid { grid-template-columns: minmax(0, 700px) minmax(0, 1fr); gap: 64px; } }
@@ -608,8 +610,8 @@ function pinta() {
   const tabs = document.getElementById('cartaTabs'), veNadal = nadalVisible() && vistaCarta === 'nadal';
   if (!nadalVisible()) vistaCarta = 'carta';
   tabs.hidden = !nadalVisible();
-  tabs.innerHTML = `<div class="ct-botons" role="tablist"><button type="button" role="tab" data-v="nadal" aria-selected="${veNadal}">${tr('Carta de Nadal', 'Carta de Navidad', 'Christmas menu')}</button><button type="button" role="tab" data-v="carta" aria-selected="${!veNadal}">${tr('Carta habitual', 'Carta habitual', 'Regular menu')}</button></div>`
-    + `<p class="ct-dates">${veNadal ? tr('Del 25 de desembre al 6 de gener', 'Del 25 de diciembre al 6 de enero', 'From 25 December to 6 January') : tr('La carta de Nadal: del 25 de desembre al 6 de gener', 'La carta de Navidad: del 25 de diciembre al 6 de enero', 'Christmas menu: from 25 December to 6 January')}</p>`;
+  tabs.innerHTML = `<div class="ct-botons" role="tablist"><button type="button" role="tab" data-v="nadal" aria-selected="${veNadal}">${tr('Carta de Nadal', 'Carta de Navidad', 'Christmas menu')} <small>25/12 – 6/1</small></button><button type="button" role="tab" data-v="carta" aria-selected="${!veNadal}">${tr('Carta habitual', 'Carta habitual', 'Regular menu')}</button></div>`
+    + (veNadal ? `<p class="ct-dates nadal-on">${avuiISO() < NADAL_INICI ? tr('Només del 25 de desembre al 6 de gener', 'Solo del 25 de diciembre al 6 de enero', 'Only from 25 December to 6 January') : tr('Carta de Nadal: del 25 de desembre al 6 de gener', 'Carta de Navidad: del 25 de diciembre al 6 de enero', 'Christmas menu: 25 December to 6 January')}</p>` : '');
   document.querySelector('#carta .full').classList.toggle('nadal', veNadal);
   const llista = veNadal ? CARTA_NADAL.categorias : resta;
   document.getElementById('cartaGrups').innerHTML = llista.map((c) => `<div class="grup"><h3>${ESC(nomCat(c.nombre))}</h3><ul class="carta">${c.platos.map((p) =>
