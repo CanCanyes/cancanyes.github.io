@@ -197,6 +197,8 @@
   .ct-botons button[data-v="nadal"][aria-selected="false"] { color: #9e1b25; }
   .ct-botons button { white-space: nowrap; line-height: 1.2; } .ct-botons small { display: block; font-size: .8em; font-weight: 500; opacity: .9; }
   .ct-dates.nadal-on { text-wrap: balance; }
+  .ct-info { font-size: var(--s-small); color: var(--suau); margin-top: 10px; line-height: 1.5; text-wrap: balance; }
+  .nota-nadal { margin-top: 18px; padding: 10px 14px; border-left: 3px solid #9e1b25; background: rgba(158, 27, 37, .08); font-size: var(--s-small); line-height: 1.45; max-width: 46ch; }
   .ct-dates.nadal-on { display: inline-block; margin-top: 14px; padding: 8px 16px; border-radius: 10px; background: #fbeaea; border: 1px solid #e3b4b4; color: #9e1b25; font-weight: 700; font-size: 15px; }
   @media (max-width: 760px) { .ct-botons button { padding: 8px 13px; font-size: 13.5px; } }
   .carta-nota { font-size: var(--s-small); color: var(--suau); margin-top: 26px; text-align: center; }
@@ -430,6 +432,7 @@
     </div>
     <p class="menu-frase"><span lang="es">Cada día, un menú nuevo, hecho hoy mismo.</span><span lang="ca">Cada dia, un menú nou, fet avui mateix.</span><span lang="en">A new set menu every day, cooked that same morning.</span></p>
     <p class="menu-sub"><span lang="es">Cocina de mercado y de toda la vida. ¿Qué hay hoy? Eso lo decide el mercado… y te lo contamos por teléfono.</span><span lang="ca">Cuina de mercat i de tota la vida. Què hi ha avui? Això ho decideix el mercat… i t'ho expliquem per telèfon.</span><span lang="en">Market-fresh, traditional home cooking. What's on today? The market decides… and we'll tell you over the phone.</span></p>
+    <p class="nota-nadal" id="menuNadal" hidden></p>
     <a class="btn btn-guix" href="tel:+34938461371"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span lang="es">Pregunta por el menú de hoy</span><span lang="ca">Pregunta pel menú d'avui</span><span lang="en">Ask about today's menu</span></a>
   </div>
 </div></section>
@@ -607,11 +610,18 @@ function pinta() {
   }
   // la carta (tota la resta de categories)
   const resta = cats.filter((c) => !MENU.includes(c.nombre) && !RE_DIA.test(c.nombre) && !RE_LLISTA.test(c.nombre) && !/^Men[uú] del d[ií]a$/.test(c.nombre) && c.platos && c.platos.length);
-  const tabs = document.getElementById('cartaTabs'), veNadal = nadalVisible() && vistaCarta === 'nadal';
-  if (!nadalVisible()) vistaCarta = 'carta';
+  const tabs = document.getElementById('cartaTabs'), periode = nadalVisible() && avuiISO() >= NADAL_INICI;
+  if (!nadalVisible()) vistaCarta = 'carta'; else if (periode) vistaCarta = 'nadal';
+  const veNadal = nadalVisible() && vistaCarta === 'nadal';
+  const MENU_N = tr('Menú del dia: sí, els dies no festius (el 25 i 26 de desembre i l’1 i 6 de gener, no).', 'Menú del día: sí, los días no festivos (el 25 y 26 de diciembre y el 1 y 6 de enero, no).', 'Set lunch menu: yes, on non-holiday days (not on 25-26 December or 1 and 6 January).');
   tabs.hidden = !nadalVisible();
-  tabs.innerHTML = `<div class="ct-botons" role="tablist"><button type="button" role="tab" data-v="nadal" aria-selected="${veNadal}">${tr('Carta de Nadal', 'Carta de Navidad', 'Christmas menu')} <small>25/12 – 6/1</small></button><button type="button" role="tab" data-v="carta" aria-selected="${!veNadal}">${tr('Carta habitual', 'Carta habitual', 'Regular menu')}</button></div>`
-    + (veNadal ? `<p class="ct-dates nadal-on">${avuiISO() < NADAL_INICI ? tr('Només del 25 de desembre al 6 de gener', 'Solo del 25 de diciembre al 6 de enero', 'Only from 25 December to 6 January') : tr('Carta de Nadal: del 25 de desembre al 6 de gener', 'Carta de Navidad: del 25 de diciembre al 6 de enero', 'Christmas menu: 25 December to 6 January')}</p>` : '');
+  tabs.innerHTML = periode
+    ? `<p class="ct-dates nadal-on">${tr('Carta de Nadal: del 25 de desembre al 6 de gener', 'Carta de Navidad: del 25 de diciembre al 6 de enero', 'Christmas menu: 25 December to 6 January')}</p><p class="ct-info">${tr('Aquests dies substitueix la carta habitual, que torna el 7 de gener.', 'Estos días sustituye a la carta habitual, que vuelve el 7 de enero.', 'It replaces our regular menu, which returns on 7 January.')}<br>${MENU_N}</p>`
+    : `<div class="ct-botons" role="tablist"><button type="button" role="tab" data-v="carta" aria-selected="${!veNadal}">${tr('Carta habitual', 'Carta habitual', 'Regular menu')} <small>${tr('fins al 24/12', 'hasta el 24/12', 'until 24/12')}</small></button><button type="button" role="tab" data-v="nadal" aria-selected="${veNadal}">${tr('Carta de Nadal', 'Carta de Navidad', 'Christmas menu')} <small>25/12 – 6/1</small></button></div>`
+      + (veNadal ? `<p class="ct-dates nadal-on">${tr('Només del 25 de desembre al 6 de gener', 'Solo del 25 de diciembre al 6 de enero', 'Only from 25 December to 6 January')}</p><p class="ct-info">${tr('Aquests dies substitueix la carta habitual (torna el 7 de gener).', 'Esos días sustituye a la carta habitual (vuelve el 7 de enero).', 'It replaces our regular menu on those days (back on 7 January).')}<br>${MENU_N}</p>`
+        : `<p class="ct-info">${tr('Del 25 de desembre al 6 de gener, aquesta carta se substitueix per la carta de Nadal.', 'Del 25 de diciembre al 6 de enero, esta carta se sustituye por la carta de Navidad.', 'From 25 December to 6 January this menu is replaced by our Christmas menu.')}</p>`);
+  const mn = document.getElementById('menuNadal'); mn.hidden = !nadalVisible();
+  mn.textContent = tr('Per Nadal (25/12 – 6/1) hi ha menú del dia els dies no festius; el 25 i 26 de desembre i l’1 i 6 de gener, no.', 'En Navidad (25/12 – 6/1) hay menú del día los días no festivos; el 25 y 26 de diciembre y el 1 y 6 de enero, no.', 'Over Christmas (25/12 – 6/1) the set lunch menu is served on non-holiday days, but not on 25-26 December or 1 and 6 January.');
   document.querySelector('#carta .full').classList.toggle('nadal', veNadal);
   const llista = veNadal ? CARTA_NADAL.categorias : resta;
   document.getElementById('cartaGrups').innerHTML = llista.map((c) => `<div class="grup"><h3>${ESC(nomCat(c.nombre))}</h3><ul class="carta">${c.platos.map((p) =>
