@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /panel
 
-Sitemap: https://cancanyes.github.io/sitemap.xml
+Sitemap: https://noucancanyes.com/sitemap.xml
